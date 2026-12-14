@@ -1,0 +1,4 @@
+<resources>
+    <color name="grund">#131416</color>
+    <bool name="hell">false</bool>
+</resources>

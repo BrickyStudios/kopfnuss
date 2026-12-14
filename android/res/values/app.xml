@@ -1,0 +1,14 @@
+<resources>
+    <color name="grund">#EEF0F3</color>
+    <color name="grund_icon">#FFFFFF</color>
+    <bool name="hell">true</bool>
+    <style name="App" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/grund</item>
+        <item name="android:statusBarColor">@color/grund</item>
+        <item name="android:navigationBarColor">@color/grund</item>
+        <item name="android:windowLightStatusBar">@bool/hell</item>
+        <item name="android:windowLightNavigationBar">@bool/hell</item>
+    </style>
+</resources>
