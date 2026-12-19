@@ -102,29 +102,115 @@ function countdown(sek, ende) {
 // Jedes start(c) füllt c.feld und ruft am Ende c.fertig(wert, zusatz) oder c.aufgegeben(zusatz).
 // tief: kleinerer Wert ist besser (Zeiten).
 const STUFEN = { leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' };
+// regeln und beispiel stehen vor dem Spiel und aufklappbar im Spiel; als Funktion hängen sie an der Stufe
 const SPIELE = {
   sprint: {
     name: 'Sprint', kurz: 'Aufgaben gegen die Uhr', gruppe: 'Tempo', min: 2, einheit: 'Aufgaben', standard: 'mittel',
-    text: 'So viele Aufgaben wie möglich. Die nächste kommt, sobald dein Ergebnis stimmt.',
+    text: 'So viele Aufgaben wie möglich, bis die Zeit um ist.',
+    regeln: ['Rechne die Aufgabe im Kopf und tipp das Ergebnis ein.', 'Stimmt die Zahl, steht sofort die nächste Aufgabe da. Bestätigen musst du nichts.', 'Der Balken oben zeigt, wie viel Zeit noch bleibt.'],
+    beispiel: '7 × 8 erscheint. Du tippst 56, und die nächste Aufgabe kommt.',
     stufen: { leicht: 'Leicht', mittel: 'Wie Zetamac', schwer: 'Schwer', eigene: 'Eigene Zahlen', einmaleins: 'Meine langsamen' },
     start: sprint,
   },
-  schaetzen: { name: 'Schätzen', kurz: 'Möglichst nah ans Ergebnis', gruppe: 'Tempo', min: 1, einheit: 'von 100 Punkten', text: 'Zehn krumme Aufgaben, je 12 Sekunden. Je näher am Ergebnis, desto mehr Punkte.', start: schaetzen },
-  zeichen: { name: 'Rechenzeichen', kurz: 'Plus, minus, mal und geteilt einsetzen', gruppe: 'Tempo', min: 2, einheit: 'Aufgaben', text: 'Setz die fehlenden Zeichen ein, damit die Rechnung stimmt. Punkt vor Strich gilt.', start: rechenzeichen },
-  folge: { name: 'Zahlenfolgen', kurz: 'Regel finden, nächste Zahl tippen', gruppe: 'Tempo', min: 2, einheit: 'Folgen', text: 'Finde die Regel und tipp die nächste Zahl.', start: zahlenfolgen },
-  kreuz: { name: 'Kreuzzahlen', kurz: 'Kreuzworträtsel aus Rechnungen', gruppe: 'Rätsel', min: 4, tief: true, text: 'Ein Kreuzworträtsel aus Rechnungen. Verteil die Zahlen so, dass jede Zeile und jede Spalte stimmt.', start: kreuzzahlen },
-  kakuro: { name: 'Kakuro', kurz: 'Summen aus den Ziffern 1 bis 9', gruppe: 'Rätsel', min: 5, tief: true, text: 'Die Ziffern 1 bis 9 ergeben zusammen die Summe am Rand. In einer Summe kommt keine Ziffer doppelt vor.', start: kakuro },
-  ziel: { name: 'Zielzahl', kurz: 'Karten bis zur Zielzahl verrechnen', gruppe: 'Rätsel', min: 2, tief: true, text: 'Verrechne die Karten, bis genau die Zielzahl herauskommt. Du musst nicht alle benutzen.', start: zielzahl },
-  mauer: { name: 'Zahlenmauer', kurz: 'Zwei Steine ergeben den darüber', gruppe: 'Rätsel', min: 3, tief: true, text: 'Jeder Stein ist die Summe der zwei Steine darunter. Füll die Lücken.', start: zahlenmauer },
-  kette: { name: 'Kettenrechnung', kurz: 'Schritt für Schritt im Kopf', gruppe: 'Konzentration', min: 3, einheit: 'Schritte am Stück', text: 'Die Rechenschritte erscheinen einzeln. Rechne im Kopf mit und nenn das Ergebnis. Die Kette wird immer länger.', start: kettenrechnung },
-  spanne: { name: 'Zahlenspanne', kurz: 'Ziffern merken, auch rückwärts', gruppe: 'Konzentration', min: 2, einheit: 'Ziffern gemerkt', text: 'Merk dir die Ziffern und tipp sie danach ein, vorwärts, rückwärts oder der Größe nach.', stufen: { leicht: 'Vorwärts', mittel: 'Rückwärts', schwer: 'Sortiert' }, start: zahlenspanne },
-  jagd: { name: 'Zahlenjagd', kurz: 'Von 1 bis 25 der Reihe nach', gruppe: 'Konzentration', min: 1, tief: true, text: 'Tipp die Zahlen der Reihe nach an, so schnell du kannst.', stufen: { leicht: '16 Felder', mittel: '25 Felder', schwer: 'Als Rechnung' }, start: zahlenjagd },
+  schaetzen: {
+    name: 'Schätzen', kurz: 'Möglichst nah ans Ergebnis', gruppe: 'Tempo', min: 1, einheit: 'von 100 Punkten', start: schaetzen,
+    text: 'Zehn Aufgaben mit krummen Zahlen, je 12 Sekunden. Je näher du am Ergebnis liegst, desto mehr Punkte.',
+    regeln: ['Runde die Zahlen und rechne grob.', 'Tipp dein Ergebnis ein und bestätige mit dem Haken oder mit Enter.', 'Ein Treffer gibt 100 Punkte. Ab 25 % daneben gibt es keine.'],
+    beispiel: '48 × 21 ist ungefähr 50 × 20 = 1000. Richtig wäre 1008, deine 1000 bringen 97 Punkte.',
+  },
+  zeichen: {
+    name: 'Rechenzeichen', kurz: 'Plus, minus, mal und geteilt einsetzen', gruppe: 'Tempo', min: 2, einheit: 'Aufgaben', start: rechenzeichen,
+    text: 'Zwischen den Zahlen fehlen die Rechenzeichen. Setz sie so ein, dass die Rechnung stimmt.',
+    regeln: ['Tipp die Zeichen von links nach rechts an.', 'Es gilt Punkt vor Strich: Mal und Geteilt rechnest du zuerst.', 'Stimmt die Rechnung, kommt die nächste. Sonst wackelt sie, und du setzt die Zeichen neu.'],
+    beispiel: '8 ▢ 4 ▢ 3 = 20. Lösung: 8 + 4 × 3, denn 4 × 3 = 12 und 8 + 12 = 20.',
+  },
+  folge: {
+    name: 'Zahlenfolgen', kurz: 'Regel finden, nächste Zahl tippen', gruppe: 'Tempo', min: 2, einheit: 'Folgen', start: zahlenfolgen,
+    text: 'Die Zahlen folgen einer Regel. Finde sie und tipp die nächste Zahl ein.',
+    regeln: ['Schau, wie du von einer Zahl zur nächsten kommst, zum Beispiel „immer + 5“ oder „immer × 2“.', 'Tipp die Zahl ein, die als Nächstes käme. Stimmt sie, kommt die nächste Folge.', 'Kommst du nicht drauf, verrät „Regel zeigen“ die Lösung.'],
+    beispiel: '3, 6, 12, 24, ? Jede Zahl ist doppelt so groß wie die davor, also kommt 48.',
+  },
+  kreuz: {
+    name: 'Kreuzzahlen', kurz: 'Kreuzworträtsel aus Rechnungen', gruppe: 'Rätsel', min: 4, tief: true, start: kreuzzahlen,
+    text: 'Ein Kreuzworträtsel aus Rechnungen. Verteil die Zahlen so, dass jede Zeile und jede Spalte stimmt.',
+    regeln: ['Die Rechnungen laufen von links nach rechts und von oben nach unten und kreuzen sich.', 'Unten liegen Zahlenkarten. Tipp ein leeres Feld an und dann die Karte, die hineingehört.', 'Jede Karte gehört in genau ein Feld. Grün heißt: Diese Rechnung stimmt. Rot heißt: Hier passt etwas nicht.', 'Fertig bist du, wenn alle Rechnungen stimmen.'],
+    beispiel: 'Im Gitter steht 3 + ▢ = 7. Die Karte 4 gehört in das leere Feld.',
+  },
+  kakuro: {
+    name: 'Kakuro', kurz: 'Summen aus den Ziffern 1 bis 9', gruppe: 'Rätsel', min: 5, tief: true, start: kakuro,
+    text: 'In jedes weiße Feld kommt eine Ziffer von 1 bis 9, sodass die Summen am Rand stimmen.',
+    regeln: ['Die Zahlen in den dunklen Feldern sind Summen. Oben rechts steht die Summe der Felder rechts daneben, unten links die Summe der Felder darunter.', 'Innerhalb einer Summe kommt keine Ziffer doppelt vor.', 'Tipp ein Feld an. Unter dem Gitter steht dann, welche Ziffern in Frage kommen.'],
+    beispiel: 'Rechts neben einer 4 liegen zwei Felder. 2 + 2 fällt weg, weil die 2 doppelt wäre. Also stehen dort 1 und 3.',
+  },
+  ziel: {
+    name: 'Zielzahl', kurz: 'Karten bis zur Zielzahl verrechnen', gruppe: 'Rätsel', min: 2, tief: true, start: zielzahl,
+    text: 'Verrechne die Karten, bis genau die Zielzahl herauskommt. Du musst nicht alle benutzen.',
+    regeln: ['Tipp eine Karte an, dann ein Rechenzeichen, dann eine zweite Karte.', 'Aus den beiden wird eine neue Karte mit dem Ergebnis. Mit ihr rechnest du weiter.', 'Geschafft hast du es, wenn eine Karte die Zielzahl zeigt.', '„Schritt zurück“ nimmt den letzten Schritt zurück.'],
+    beispiel: 'Ziel 24, Karten 8, 5, 3 und 2. Tipp 8, dann ×, dann 3. Die neue Karte zeigt 24.',
+  },
+  mauer: {
+    name: 'Zahlenmauer', kurz: 'Zwei Steine ergeben den darüber', gruppe: 'Rätsel', min: 3, tief: true, start: zahlenmauer,
+    text: 'Jeder Stein ist die Summe der zwei Steine direkt darunter. Füll die Lücken.',
+    regeln: ['Tipp einen leeren Stein an und tipp seine Zahl ein.', 'Mit dem Haken oder Enter springst du zum nächsten Stein.', 'Fehlt ein Stein unten, rechnest du Minus: oberer Stein weniger sein Nachbar.', 'Rot heißt: Diese drei Steine passen nicht zusammen.'],
+    beispiel: 'Unten liegen 3 und 5, darüber steht 8. Steht oben 15 und links darunter 8, dann gehört rechts darunter 15 − 8 = 7.',
+  },
+  kette: {
+    name: 'Kettenrechnung', kurz: 'Schritt für Schritt im Kopf', gruppe: 'Konzentration', min: 3, einheit: 'Schritte am Stück', start: kettenrechnung,
+    text: 'Die Rechenschritte erscheinen einzeln. Rechne im Kopf mit und nenn am Ende das Ergebnis.',
+    regeln: ['Zuerst erscheint eine Startzahl, danach einzeln Schritte wie „+ 5“ oder „× 2“.', 'Rechne im Kopf mit, ohne aufzuschreiben.', 'Am Ende tippst du das Ergebnis ein und bestätigst mit dem Haken oder mit Enter.', 'Nach jeder richtigen Antwort wird die Kette einen Schritt länger. Nach drei Fehlern ist Schluss.'],
+    beispiel: '7, dann + 5, dann × 2. Im Kopf: 7 + 5 = 12, und 12 × 2 = 24. Du tippst 24.',
+  },
+  spanne: {
+    name: 'Zahlenspanne', kurz: 'Ziffern merken, auch rückwärts', gruppe: 'Konzentration', min: 2, einheit: 'Ziffern gemerkt', start: zahlenspanne,
+    text: 'Merk dir die Ziffern und tipp sie danach ein, vorwärts, rückwärts oder der Größe nach.',
+    stufen: { leicht: 'Vorwärts', mittel: 'Rückwärts', schwer: 'Sortiert' },
+    regeln: s => ['Ziffern erscheinen einzeln, jede für eine Sekunde.', `Merk sie dir und tipp sie danach ${{ leicht: 'in derselben Reihenfolge', mittel: 'rückwärts', schwer: 'der Größe nach ein, die kleinste zuerst' }[s]}${s === 'schwer' ? '.' : ' ein.'}`,
+      'Richtig: Die nächste Reihe hat eine Ziffer mehr. Nach zwei Fehlern in Folge ist Schluss.'],
+    beispiel: s => `4, 8, 2, 5 erscheinen. Du tippst ${{ leicht: '4825', mittel: '5284', schwer: '2458' }[s]}.`,
+  },
+  jagd: {
+    name: 'Zahlenjagd', kurz: 'Von 1 bis 25 der Reihe nach', gruppe: 'Konzentration', min: 1, tief: true, start: zahlenjagd,
+    text: 'Tipp die Zahlen der Reihe nach an, so schnell du kannst.',
+    stufen: { leicht: '16 Felder', mittel: '25 Felder', schwer: 'Als Rechnung' },
+    regeln: s => [`Im Gitter stehen die Zahlen von 1 bis ${s === 'leicht' ? 16 : 25} durcheinander.`, s === 'schwer' && 'Jedes Feld zeigt eine Rechnung. Ihr Ergebnis ist die Zahl, um die es geht.',
+      'Tipp sie der Reihe nach an: erst die 1, dann die 2 und so weiter. Oben steht die Zahl, die du gerade suchst.', 'Die Uhr läuft, bis du die letzte Zahl gefunden hast.'],
+    beispiel: s => s === 'schwer' ? 'Oben steht 12. Das Feld „3×4“ ergibt 12, also tippst du es an.' : 'Oben steht 1. Du suchst die 1 im Gitter und tippst sie an. Dann steht oben 2.',
+  },
+  iqtest: {
+    name: 'IQ-Test', kurz: 'Alle vier Aufgabenarten, am Ende eine IQ-Schätzung', gruppe: 'IQ-Training', min: 10, einheit: 'geschätzter IQ', start: iqtest,
+    text: 'Matrizen, Zahlenfolgen, gedrehte Figuren und „Was passt nicht?“. Die Aufgaben werden nach hinten schwerer.',
+    stufen: { kurz: 'Kurz: 12 Aufgaben, 10 min', lang: 'Lang: 24 Aufgaben, 20 min' }, stufenTitel: 'Länge', standard: 'kurz', fmt: w => `IQ ${w}`, staebe: false,
+    regeln: ['Tipp bei jeder Aufgabe eine Antwort an. Danach kommt sofort die nächste, ohne Auflösung.', 'Weißt du etwas nicht, rate oder tipp „Weiß ich nicht“. Eine falsche Antwort kostet nicht mehr als eine leere.',
+      'Die Uhr läuft für den ganzen Test. Was am Ende offen ist, zählt als falsch.', 'Danach siehst du deine IQ-Schätzung und zu jeder Aufgabe die Lösung.'],
+    hinweis: 'Kopfnuss ist an keiner Vergleichsgruppe geeicht. Die Zahl ist eine grobe Schätzung und ersetzt keinen Test beim Psychologen. Wer die Aufgabenarten übt, schneidet in IQ-Tests besser ab, auch in echten.',
+  },
+  matrix: {
+    name: 'Matrizen', kurz: 'Die fehlende Figur finden', gruppe: 'IQ-Training', min: 3, einheit: 'von 10 richtig', start: iqUeben('matrix'),
+    text: 'Neun Felder mit Figuren, unten rechts fehlt eins. Matrizen kommen aus dem Raven-Test und stehen auch im CFT und im I-S-T.',
+    stufen: { leicht: 'Leicht: 1 Regel', mittel: 'Mittel: 2 Regeln', schwer: 'Schwer: 3 Regeln' }, stufenTitel: 'Stufe',
+    regeln: ['Schau dir jede Zeile von links nach rechts an: Was ändert sich, was bleibt gleich?', 'Es gibt vier Merkmale: Form, Anzahl, Füllung und Größe.', 'Unten rechts fehlt eine Figur. Wähl die Antwort, die zu allen Regeln passt.', 'Nach jeder Antwort steht da, welche Regeln gelten. Eine Runde hat zehn Aufgaben.'],
+    beispiel: 'Zeile 1: ein Kreis, zwei Kreise, drei Kreise. Zeile 3: ein Stern, zwei Sterne, ? Gesucht sind drei Sterne.',
+  },
+  passt: {
+    name: 'Was passt nicht?', kurz: 'Eins von fünf ist anders', gruppe: 'IQ-Training', min: 2, einheit: 'von 10 richtig', start: iqUeben('passt'),
+    text: 'Vier Figuren oder Zahlen haben etwas gemeinsam, eine nicht. Finde die eine.',
+    stufen: { leicht: 'Figuren', mittel: 'Zahlen', schwer: 'Gemischt, schwer' },
+    regeln: ['Schau, was vier der fünf gemeinsam haben, und tipp die an, die nicht dazugehört.', 'Bei Figuren zählen Form, Anzahl, Füllung und Größe.', 'Bei Zahlen zum Beispiel: gerade, durch 3 teilbar, Quadratzahl oder Primzahl.', 'Nach jeder Antwort steht da, was die anderen gemeinsam haben. Eine Runde hat zehn Aufgaben.'],
+    beispiel: '12, 18, 25, 30, 42. Alle außer 25 sind gerade, also passt die 25 nicht.',
+  },
+  drehen: {
+    name: 'Drehen', kurz: 'Dieselbe Figur, nur gedreht', gruppe: 'IQ-Training', min: 2, einheit: 'von 10 richtig', start: iqUeben('drehen'),
+    text: 'Räumliches Denken: Erkenne eine Figur aus Kästchen wieder, auch wenn sie gedreht ist.',
+    regeln: s => ['Unten ist genau eine Antwort dieselbe Figur wie oben, nur gedreht.', 'Die anderen sind gespiegelt. Ein Spiegelbild kannst du drehen, so viel du willst, es passt nie.', s === 'schwer' && 'Auf Schwer sitzt bei einer Antwort außerdem ein Kästchen an anderer Stelle.', 'Merk dir eine auffällige Stelle, etwa einen Überstand, und such sie in jeder Antwort.'],
+    beispiel: 'Ein L, das auf dem Kopf steht, ist dasselbe L. Ein J ist das gespiegelte L und passt nicht.',
+  },
 };
-const GRUPPEN = ['Tempo', 'Rätsel', 'Konzentration'];
+// Das Tagestraining nimmt je eine dieser Gruppen. IQ-Training bleibt draußen, sonst ändern sich alte Tage.
+const GRUPPEN = ['Tempo', 'Rätsel', 'Konzentration'], ALLE_GRUPPEN = [...GRUPPEN, 'IQ-Training'];
 const inGruppe = g => Object.keys(SPIELE).filter(id => SPIELE[id].gruppe === g);
 const stufenVon = id => SPIELE[id].stufen || STUFEN;
 const stufeVon = id => D.stufe[id] in stufenVon(id) ? D.stufe[id] : SPIELE[id].standard || 'leicht';
-const wertText = (id, w) => SPIELE[id].tief ? `${minSek(w)} min` : `${zahl(w)} ${SPIELE[id].einheit}`;
+const wertText = (id, w) => SPIELE[id].fmt ? SPIELE[id].fmt(w) : SPIELE[id].tief ? `${minSek(w)} min` : `${zahl(w)} ${SPIELE[id].einheit}`;
 const besser = (id, a, b) => SPIELE[id].tief ? a < b : a > b;
 const bester = (id, k) => D.laeufe.filter(l => l.id === id && l.k === k).reduce((b, l) => b == null || besser(id, l.w, b) ? l.w : b, null);
 
@@ -294,7 +380,7 @@ function kreuzzahlen(c) {
     if (!uebrig().includes(l)) w.set(offen.find(j => w.get(j) === l && k.zellen[j].l !== l), null); // Karte liegt woanders falsch
     wahl = i; leg(l);
   };
-  c.feld.append(gitter, vorrat, raetselKnoepfe(c, tipp, () => { for (const i of offen) w.set(i, k.zellen[i].l); wahl = null; male(); vorrat.remove(); c.aufgegeben(gitter); }));
+  c.feld.append(gitter, h('p', { className: 'meldung leise' }, 'Tipp ein leeres Feld an, dann die Zahl, die hineingehört.'), vorrat, raetselKnoepfe(c, tipp, () => { for (const i of offen) w.set(i, k.zellen[i].l); wahl = null; male(); vorrat.remove(); c.aufgegeben(gitter); }));
   male();
 }
 
@@ -350,11 +436,13 @@ function zielzahl(c) {
   const z = E.zielzahl(c.r, c.stufe), alt = [];
   let pool = z.karten.map(v => ({ v })), eins = null, op = null, weg = [];
   const karten = h('div', { className: 'karten gross' }), ops = h('div', { className: 'karten gross' }), meldung = h('p', { className: 'meldung', role: 'status' }), liste = h('ul', { className: 'liste' });
+  const schritt = h('p', { className: 'meldung leise' });
   const rueck = h('button', { className: 'knopf', type: 'button', onclick: () => zurueck() }, 'Schritt zurück');
   const male = () => {
     karten.replaceChildren(...pool.map(k => h('button', { className: 'karte', type: 'button', ariaPressed: String(k === eins), onclick: () => nimm(k) }, k.v)));
     ops.replaceChildren(...['+', '−', '×', '÷'].map(o => h('button', { className: 'karte', type: 'button', ariaPressed: String(o === op), disabled: !eins, onclick: () => { op = o; male(); } }, o)));
     rueck.disabled = !alt.length;
+    schritt.textContent = !eins ? 'Tipp eine Karte an.' : !op ? `${eins.v} gewählt. Jetzt ein Rechenzeichen.` : `${eins.v} ${op} … Jetzt die zweite Karte.`;
     liste.replaceChildren(...weg.map(t => h('li', {}, t)));
   };
   const zurueck = () => { if (!alt.length) return; ({ pool, weg } = alt.pop()); eins = op = null; meldung.textContent = ''; male(); };
@@ -370,7 +458,7 @@ function zielzahl(c) {
     if (e === z.ziel) c.fertigZeit(h('ul', { className: 'liste' }, weg.map(t => h('li', {}, t))));
   };
   onKey = t => { if (t === '⌫') { zurueck(); return true; } if ('+−×÷'.includes(t)) { if (eins) { op = t; male(); } return true; } return false; };
-  c.feld.append(h('div', { className: 'aufgabe', style: 'margin-bottom:.4rem' }, z.ziel), karten, ops, meldung, liste,
+  c.feld.append(h('div', { className: 'aufgabe', style: 'margin-bottom:.4rem' }, z.ziel), karten, ops, schritt, meldung, liste,
     raetselKnoepfe(c, null, () => c.aufgegeben(h('ul', { className: 'liste' }, z.weg.map(t => h('li', {}, t)))), rueck));
   male();
 }
@@ -405,7 +493,7 @@ function zahlenmauer(c) {
     male(); return true;
   };
   const tipp = () => { if (+w.get(wahl) === m.l.get(wahl)) wahl = offen.find(i => +w.get(i) !== m.l.get(i)); w.set(wahl, String(m.l.get(wahl))); male(); };
-  c.feld.append(bau, tastatur(), raetselKnoepfe(c, tipp, () => { for (const [i, e] of steine) { e.textContent = m.l.get(i); e.ariaPressed = 'false'; e.classList.remove('falsch'); } c.aufgegeben(bau); }));
+  c.feld.append(bau, h('p', { className: 'meldung leise' }, 'Tipp einen leeren Stein an und tipp seine Zahl ein.'), tastatur(), raetselKnoepfe(c, tipp, () => { for (const [i, e] of steine) { e.textContent = m.l.get(i); e.ariaPressed = 'false'; e.classList.remove('falsch'); } c.aufgegeben(bau); }));
   male();
 }
 
@@ -473,7 +561,111 @@ function zahlenjagd(c) {
   })));
 }
 
+// ---------- IQ-Training ----------
+// Figuren auf 100 × 100: ein bis drei Formen, Radius je Größe
+const ORTE = [[[50, 50]], [[29, 50], [71, 50]], [[50, 28], [28, 70], [72, 70]]], RADIEN = [8, 12, 16];
+function figurSvg(f) {
+  const rad = RADIEN[f.groesse], ecke = (x, y, q, w) => `${(x + q * Math.cos(w * Math.PI / 180)).toFixed(1)},${(y + q * Math.sin(w * Math.PI / 180)).toFixed(1)}`;
+  const form = ([x, y]) => {
+    if (f.form === 0) return `<circle cx="${x}" cy="${y}" r="${rad}"/>`;
+    if (f.form === 2) return `<rect x="${x - rad * 0.85}" y="${y - rad * 0.85}" width="${rad * 1.7}" height="${rad * 1.7}"/>`;
+    const p = f.form === 1 ? [0, 1, 2].map(i => ecke(x, y + rad * 0.2, rad * 1.2, -90 + i * 120)) : Array.from({ length: 10 }, (_, i) => ecke(x, y, i % 2 ? rad * 0.5 : rad * 1.2, -90 + i * 36));
+    return `<polygon points="${p.join(' ')}"/>`;
+  };
+  return `<svg viewBox="0 0 100 100" class="fig fuell${f.fuell}" aria-hidden="true">${ORTE[f.anzahl - 1].map(form).join('')}</svg>`;
+}
+// Kästchenfigur um ihren Mittelpunkt gedreht. halb: halbe Bildbreite, für alle Antworten einer Aufgabe gleich, sonst verrät die Größe etwas.
+const mitte = z => [0, 1].map(k => z.reduce((s, p) => s + p[k], 0) / z.length + 0.5);
+const reichweite = z => { const [mx, my] = mitte(z); return Math.max(...z.flatMap(([x, y]) => [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]].map(([a, b]) => Math.hypot(a - mx, b - my)))); };
+function kaestchenSvg({ zellen, winkel }, halb) {
+  const [mx, my] = mitte(zellen);
+  return `<svg viewBox="${-halb} ${-halb} ${2 * halb} ${2 * halb}" class="dreh" aria-hidden="true"><g transform="rotate(${winkel}) translate(${-mx} ${-my})">${zellen.map(([x, y]) => `<rect x="${x + 0.05}" y="${y + 0.05}" width=".9" height=".9" rx=".12"/>`).join('')}</g></svg>`;
+}
+const BUCHSTABEN = 'ABCDEFGH';
+const FRAGEN = { matrix: 'Welche Figur gehört unten rechts hin?', passt: 'Was passt nicht zu den anderen?', drehen: 'Welche Antwort ist die Figur oben, nur gedreht?', folge: 'Welche Zahl kommt als Nächstes?' };
+const IQ_NAMEN = { matrix: 'Matrizen', folge: 'Zahlenfolgen', drehen: 'Drehen', passt: 'Was passt nicht?' };
+
+// Eine Aufgabe mit Antwortknöpfen A, B, C …; beiWahl bekommt den Index
+function iqFrage(art, a, beiWahl) {
+  const halb = art === 'drehen' && Math.max(...[a.vorlage, ...a.optionen].map(o => reichweite(o.zellen))) + 0.15;
+  const zeichne = o => typeof o === 'number' ? h('span', { className: 'zahlwahl' }, zahl(o))
+    : art === 'drehen' ? h('span', { className: 'fig-rahmen', innerHTML: kaestchenSvg(o, halb) }) : h('span', { className: 'fig-rahmen', role: 'img', ariaLabel: E.figurText(o), innerHTML: figurSvg(o) });
+  const oben = art === 'matrix' ? h('div', { className: 'matrix papier' }, a.zellen.map(zeichne), h('span', { className: 'fig-rahmen offen', ariaLabel: 'gesucht' }, '?'))
+    : art === 'drehen' ? h('div', { className: 'vorlage', role: 'img', ariaLabel: 'Vorlage' }, zeichne(a.vorlage))
+    : art === 'folge' ? h('div', { className: 'aufgabe lang' }, `${a.zeige.join(', ')}, ?`) : null;
+  const knoepfe = a.optionen.map((o, i) => h('button', { className: 'antwort', type: 'button', ariaLabel: `${BUCHSTABEN[i]}: ${typeof o === 'number' ? o : art === 'drehen' ? 'Figur' : E.figurText(o)}`, onclick: () => beiWahl(i) },
+    h('span', { className: 'buchstabe' }, BUCHSTABEN[i]), zeichne(o)));
+  onKey = t => { const i = BUCHSTABEN.indexOf(String(t).toUpperCase()); if (t.length !== 1 || i < 0 || i >= knoepfe.length) return false; knoepfe[i].click(); return true; };
+  return { el: h('div', { className: 'iq' }, h('p', { className: 'frage' }, FRAGEN[art]), oben, h('div', { className: `antworten n${knoepfe.length}` }, knoepfe)), knoepfe };
+}
+
+// Üben: zehn Aufgaben einer Art, nach jeder Antwort die Regel
+function iqUeben(art) {
+  return c => {
+    const raum = h('div'), stand = h('p', { className: 'meldung leise', role: 'status' }), erkl = h('p', { className: 'erklaerung', role: 'status' }), z = zaehler();
+    let n = 0, richtig = 0;
+    const weiter = h('button', { className: 'knopf haupt', type: 'button', hidden: true, onclick: () => neu() }, 'Weiter');
+    const neu = () => {
+      if (n === 10) return c.fertig(richtig);
+      const a = E.iqArten[art](c.r, c.stufe);
+      let aus = false;
+      const f = iqFrage(art, a, i => {
+        if (aus) return; aus = true;
+        f.knoepfe.forEach(k => { k.disabled = true; });
+        f.knoepfe[a.l].classList.add('stimmt');
+        if (i === a.l) { richtig++; z.plus(); } else f.knoepfe[i].classList.add('falsch');
+        erkl.className = `erklaerung ${i === a.l ? 'gut' : 'schlecht'}`;
+        erkl.replaceChildren(h('b', {}, i === a.l ? 'Richtig. ' : `Leider falsch, richtig ist ${BUCHSTABEN[a.l]}. `), a.erklaerung);
+        weiter.textContent = n < 10 ? 'Weiter' : 'Auswertung'; weiter.hidden = false; weiter.focus({ preventScroll: true });
+        onKey = t => { if (t !== 'Enter') return false; neu(); return true; };
+      });
+      n++; stand.textContent = `Aufgabe ${n} von 10`; erkl.replaceChildren(); weiter.hidden = true;
+      raum.replaceChildren(f.el); anstoss(f.el, 'neu'); scrollTo(0, 0);
+    };
+    c.feld.append(stand, raum, erkl, h('div', { className: 'knopfreihe', style: 'justify-content:center;margin-top:1rem' }, weiter), z.el);
+    neu();
+  };
+}
+
+// Test: alle Arten gemischt, keine Auflösung bis zum Ende
+function iqtest(c) {
+  const lang = c.stufe === 'lang', aufgaben = E.iqTest(c.r, lang), antworten = [];
+  const raum = h('div'), stand = h('p', { className: 'meldung leise', role: 'status' });
+  const naechste = () => {
+    if (antworten.length === aufgaben.length) return auswerten();
+    const a = aufgaben[antworten.length], f = iqFrage(a.art, a, i => { antworten.push(i); naechste(); });
+    stand.textContent = `Aufgabe ${antworten.length + 1} von ${aufgaben.length}`;
+    raum.replaceChildren(f.el); anstoss(f.el, 'neu'); scrollTo(0, 0);
+  };
+  const auswerten = () => {
+    uhr.stopp();
+    const ok = aufgaben.map((a, i) => antworten[i] === a.l), richtig = ok.filter(Boolean).length;
+    const s = E.iqSchaetzung(aufgaben.map((a, i) => ({ stufe: a.stufe, wahl: a.optionen.length, richtig: ok[i] })));
+    c.fertig(s.iq, [
+      h('p', { className: 'zweit-text', style: 'margin-top:1.5rem' }, `${richtig} von ${aufgaben.length} Aufgaben richtig. Spielraum der Schätzung: ${s.von} bis ${s.bis}.`),
+      h('p', { className: 'anmerkung' }, SPIELE.iqtest.hinweis),
+      h('h2', {}, 'Nach Aufgabenart'),
+      h('ul', { className: 'liste' }, Object.entries(IQ_NAMEN).map(([art, name]) => {
+        const meine = aufgaben.map((a, i) => a.art === art && i).filter(i => i !== false);
+        return h('li', {}, h('a', { href: `#/spiel/${art}` }, `${name} üben`), h('span', {}, `${meine.filter(i => ok[i]).length} von ${meine.length}`));
+      })),
+      h('h2', {}, 'Lösungen'),
+      h('ol', { className: 'loesungen' }, aufgaben.map((a, i) => h('li', {},
+        h('b', {}, `${i + 1}. ${IQ_NAMEN[a.art]} (${STUFEN[a.stufe]}): `, h('span', { className: ok[i] ? 'gut' : 'schlecht' }, ok[i] ? 'richtig' : antworten[i] == null ? 'offen' : `falsch (${BUCHSTABEN[antworten[i]]})`)),
+        `Richtig ist ${BUCHSTABEN[a.l]}. ${a.erklaerung}`))),
+    ]);
+  };
+  const uhr = countdown(lang ? 1200 : 600, () => { while (antworten.length < aufgaben.length) antworten.push(null); auswerten(); });
+  const passe = h('button', { className: 'knopf', type: 'button', onclick: () => { antworten.push(null); naechste(); } }, 'Weiß ich nicht');
+  c.feld.append(uhr.el, stand, raum, h('div', { className: 'knopfreihe', style: 'justify-content:center;margin-top:1.25rem' }, passe));
+  naechste();
+}
+
 // ---------- Ablauf eines Spiels ----------
+const anleitung = (s, stufe) => {
+  const regeln = typeof s.regeln === 'function' ? s.regeln(stufe) : s.regeln, bsp = typeof s.beispiel === 'function' ? s.beispiel(stufe) : s.beispiel;
+  return [h('ol', { className: 'regeln' }, regeln.filter(Boolean).map(t => h('li', {}, t))), bsp && h('p', { className: 'beispiel' }, h('b', {}, 'Beispiel: '), bsp)];
+};
 const wahlReihe = (titel, werte, aktiv, klick) => h('fieldset', {}, h('legend', {}, titel), h('div', { className: 'wahl' },
   Object.entries(werte).map(([k, t]) => h('button', { type: 'button', ariaPressed: String(aktiv(k)), onclick: () => klick(k) }, t))));
 
@@ -493,7 +685,7 @@ function vorSpiel(id, tages) {
   }
   zeige(h('div', { className: 'vor' }, h('div', { className: 'vor-bild' }, bild(id)), h('div', {},
     h('h1', {}, titel(s.name)), h('p', {}, s.text),
-    wahlReihe(s.stufen ? 'Art' : 'Stufe', stufenVon(id), x => x === stufe, neu(x => { D.stufe[id] = x; })),
+    wahlReihe(s.stufenTitel || (s.stufen ? 'Art' : 'Stufe'), stufenVon(id), x => x === stufe, neu(x => { D.stufe[id] = x; })),
     id === 'sprint' && [
       stufe === 'einmaleins' && h('p', { className: 'zweit-text', style: 'margin-top:.6rem' }, 'Einmaleins von 2 bis 12. Aufgaben, für die du lange brauchst, kommen öfter.'),
       wahlReihe('Dauer', { 30: '30 s', 60: '1 min', 120: '2 min', 300: '5 min' }, x => +x === D.sprint.dauer, neu(x => { D.sprint.dauer = +x; })),
@@ -501,6 +693,7 @@ function vorSpiel(id, tages) {
         const an = sprintOps(stufe).includes(x) ? D.sprint.ops.filter(o => o !== x) : ['+', '−', '×', '÷'].filter(o => o === x || D.sprint.ops.includes(o));
         if (an.length) D.sprint.ops = an;
       })), bereiche],
+    h('div', { className: 'anleitung' }, h('h2', {}, 'So geht’s'), anleitung(s, stufe), s.hinweis && h('p', { className: 'anmerkung' }, s.hinweis)),
     h('div', { className: 'knopfreihe los' }, h('button', { className: 'knopf haupt', type: 'button', onclick: start }, 'Los'),
       h('span', { className: 'zweit-text' }, b == null ? 'Noch kein Ergebnis' : `Bestwert: ${wertText(id, b)}`)))));
   onKey = t => { if (t !== 'Enter') return false; start(); return true; };
@@ -509,7 +702,8 @@ function vorSpiel(id, tages) {
 function spiele(id, stufe, tages) {
   const s = SPIELE[id], k = schluessel(id, stufe), feld = h('div', { className: 'feldraum' }), zeit = h('output', { ariaLabel: 'Zeit' });
   document.body.classList.add('spielt', 'unterwegs');
-  zeige(h('div', { className: 'schmal' }, h('div', { className: 'leiste' }, h('a', { href: '#/', onclick: e => { if (location.hash === '#/') { e.preventDefault(); route(); } } }, 'Beenden'), h('span', {}, s.name), zeit), feld));
+  zeige(h('div', { className: 'schmal' }, h('div', { className: 'leiste' }, h('a', { href: '#/', onclick: e => { if (location.hash === '#/') { e.preventDefault(); route(); } } }, 'Beenden'), h('span', {}, s.name), zeit), feld,
+    h('details', { className: 'hilfe' }, h('summary', {}, 'So geht’s'), anleitung(s, stufe))));
   const t0 = performance.now(); let strafe = 0, aus = false;
   const sekunden = () => Math.round((performance.now() - t0) / 1000) + strafe;
   if (s.tief) { const m = () => { zeit.textContent = minSek(sekunden()); }; m(); takt(m, 500); }
@@ -532,7 +726,7 @@ function spiele(id, stufe, tages) {
       const vorher = bester(id, k); D.laeufe.push({ id, k, w, t: Date.now() });
       const rekord = vorher != null && besser(id, w, vorher);
       ende([h('h1', { className: 'punkte' }, s.tief ? minSek(w) : zahl(w)), h('p', { className: 'einheit' }, s.tief ? `Minuten, ${s.name} ${stufenVon(id)[stufe]}` : s.einheit),
-        !s.tief && w > 0 && h('div', { className: 'gelegt-rahmen' }, h('div', { className: 'papier gelegt' }, staebe(w).map((n, i) => { const e = stab(n); e.style.setProperty('--i', i); return e; }))),
+        !s.tief && s.staebe !== false && w > 0 && h('div', { className: 'gelegt-rahmen' }, h('div', { className: 'papier gelegt' }, staebe(w).map((n, i) => { const e = stab(n); e.style.setProperty('--i', i); return e; }))),
         h('p', { className: rekord ? 'bestwert' : 'zweit-text', style: 'margin-top:1rem' }, vorher == null ? 'Dein erstes Ergebnis mit dieser Einstellung.' : rekord ? `Neuer Bestwert. Vorher: ${wertText(id, vorher)}` : `Bestwert: ${wertText(id, vorher)}`)], zusatz);
     },
     fertigZeit(zusatz) {
@@ -566,10 +760,11 @@ function startseite() {
       h('div', {},
         h('h1', {}, fertig ? 'Für heute fertig' : D.laeufe.length ? 'Dein Training für heute' : 'Jeden Tag ein paar Minuten Kopfrechnen'),
         h('p', {}, fertig ? `${reihe} Morgen liegen drei neue Spiele bereit.` : D.laeufe.length ? `Drei Spiele, zusammen etwa ${dauer} Minuten. ${reihe}`
-          : 'Elf Spiele mit Zahlen, vom Sprint gegen die Uhr bis zum Kreuzworträtsel aus Rechnungen. Kostenlos, ohne Konto und ohne Werbung.'),
-        !fertig && h('div', { className: 'knopfreihe' }, h('a', { className: 'knopf haupt', href: '#/heute' }, da.length ? 'Weitermachen' : 'Training starten'))),
+          : 'Elf Spiele mit Zahlen, vom Sprint gegen die Uhr bis zum Kreuzworträtsel aus Rechnungen, dazu ein IQ-Training mit Test. Kostenlos, ohne Konto und ohne Werbung.'),
+        h('div', { className: 'knopfreihe' }, !fertig && h('a', { className: 'knopf haupt', href: '#/heute' }, da.length ? 'Weitermachen' : 'Training starten'),
+          h('a', { className: 'knopf', href: '#/spiel/iqtest' }, 'IQ-Test machen'))),
       h('div', { className: 'tag' }, h('ol', { className: 'papier zug', ariaLabel: 'Spiele für heute' }, zug))),
-    GRUPPEN.map(g => h('section', { className: 'gruppe' }, h('h2', {}, g), h('ul', {}, inGruppe(g).map(id => {
+    ALLE_GRUPPEN.map(g => h('section', { className: 'gruppe' }, h('h2', {}, g), h('ul', {}, inGruppe(g).map(id => {
       const s = SPIELE[id], b = bild(id);
       if (id === zuletzt) b.style.viewTransitionName = 'bild';
       return h('li', {}, h('a', { className: 'spiel', href: `#/spiel/${id}`, onclick: () => {

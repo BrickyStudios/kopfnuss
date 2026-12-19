@@ -9,8 +9,8 @@ export const SEITEN = [
   {
     pfad: '', start: '#/', name: 'Alle Spiele', h1: 'Jeden Tag ein paar Minuten Kopfrechnen',
     titel: 'Kopfrechnen üben: 11 kostenlose Spiele | Kopfnuss',
-    beschreibung: 'Kopfrechnen üben ohne Anmeldung und ohne Werbung: Sprint gegen die Uhr, Zahlenkreuzworträtsel, Kakuro, Zahlenmauern und sieben weitere Spiele.',
-    einleitung: 'Elf Spiele mit Zahlen, vom Sprint gegen die Uhr bis zum Kreuzworträtsel aus Rechnungen. Kostenlos, ohne Konto und ohne Werbung.',
+    beschreibung: 'Kopfrechnen üben ohne Anmeldung und ohne Werbung: Sprint gegen die Uhr, Zahlenkreuzworträtsel, Kakuro, Zahlenmauern und ein IQ-Test zum Üben.',
+    einleitung: 'Elf Spiele mit Zahlen, vom Sprint gegen die Uhr bis zum Kreuzworträtsel aus Rechnungen, dazu ein IQ-Training mit Test. Kostenlos, ohne Konto und ohne Werbung.',
     html: `
 <section><h2>Kopfrechnen üben: womit anfangen?</h2>
 <p>Das Tagestraining wählt jeden Tag drei Spiele aus, eins für Tempo, ein Rätsel und eins für die Konzentration. Zusammen dauert das vier bis zehn Minuten.</p>
@@ -21,8 +21,11 @@ export const SEITEN = [
 <p><b>Von links rechnen.</b> Bei 47 + 38 erst die Zehner, 47 + 30 = 77, dann die Einer, 77 + 8 = 85. Du musst dir nur eine Zahl merken.</p>
 <p><b>Über die runde Zahl gehen.</b> 83 − 29 ist 83 − 30 + 1, also 54. 19 × 7 ist 20 × 7 − 7, also 133.</p>
 <p><b>Faktoren zerlegen.</b> 6 × 98 ist 6 × 100 − 12, also 588. 14 × 15 ist 7 × 30, also 210.</p></section>
+<section><h2>IQ-Test üben</h2>
+<p>Das IQ-Training hat drei Aufgabenarten, wie sie in IQ-Tests und Einstellungstests vorkommen: <b>Matrizen</b> (welche Figur fehlt unten rechts?), <b>Was passt nicht?</b> und <b>Drehen</b> (welche Figur ist dieselbe, nur gedreht?). Nach jeder Antwort steht da, welche Regel gilt.</p>
+<p>Der IQ-Test mischt sie mit Zahlenfolgen: 12 Aufgaben in 10 Minuten oder 24 in 20 Minuten. Am Ende stehen eine grobe IQ-Schätzung und die Lösungen. Kopfnuss ist an keiner Vergleichsgruppe geeicht, der Wert ersetzt keinen Test beim Psychologen.</p></section>
 <section><h2>Macht Kopfrechnen schlauer?</h2>
-<p>Wer Kopfrechnen übt, wird im Kopfrechnen besser. Dass Gehirntraining darüber hinaus allgemein klüger macht, ließ sich in großen Auswertungen kaum zeigen (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033/">Melby-Lervåg u. a. 2016</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5724589/">Sala und Gobet 2017</a>). Darum zeigt Kopfnuss keinen Gehirn-Punktestand, sondern deine gemessenen Zeiten.</p></section>
+<p>Wer Kopfrechnen übt, wird im Kopfrechnen besser. Dass Gehirntraining darüber hinaus allgemein klüger macht, ließ sich in großen Auswertungen kaum zeigen (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033/">Melby-Lervåg u. a. 2016</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5724589/">Sala und Gobet 2017</a>). Die Spiele zeigen darum gemessene Zeiten und Punkte. Eine IQ-Schätzung gibt es nur im IQ-Test.</p></section>
 <section><h2>Was mit deinen Ergebnissen passiert</h2>
 <p>Verlauf und Einmaleins-Karte liegen im Speicher deines Browsers und werden nirgendwohin geschickt. Wenn du die Browserdaten löschst, sind sie weg. Die Seite liegt bei GitHub Pages, GitHub sieht beim Aufruf wie jeder Server deine IP-Adresse.</p>
 <p>Für Android gibt es Kopfnuss auch als <a href="https://github.com/BrickyStudios/kopfnuss/releases/latest/download/Kopfnuss.apk">App zum Herunterladen</a>. Sie hat keine Internet-Berechtigung und läuft offline.</p></section>`,

@@ -85,3 +85,60 @@ test('Rätsel entstehen in unter einer Sekunde', () => {
     assert.ok(max < 1000);
   }
 });
+test('Matrizen: verschiedene Antworten, genau eine richtig', () => {
+  je((r, s) => {
+    const m = E.matrix(r, s), keys = m.optionen.map(E.figKey);
+    assert.equal(m.zellen.length, 8);
+    assert.equal(new Set(keys).size, m.optionen.length);
+    assert.equal(m.optionen.length, s === 'leicht' ? 4 : 6);
+    assert.ok(m.erklaerung.includes(E.figurText(m.optionen[m.l])));
+    // Jede Regel gilt in Zeile 1 und 2 genauso wie in Zeile 3 mit der Lösung
+    const g = [...m.zellen, m.optionen[m.l]];
+    for (const k of E.MERKMALE) {
+      const zeile = y => [0, 1, 2].map(x => g[y * 3 + x][k]);
+      const art = z => z[0] === z[1] && z[1] === z[2] ? 'gleich' : new Set(z).size === 3 ? 'drei' : 'zwei';
+      assert.notEqual(art(zeile(2)), 'zwei', `${k}: ${zeile(2)}`);
+      assert.equal(art(zeile(0)), art(zeile(2)), k);
+    }
+  });
+});
+test('Was passt nicht: nur eine Antwort sticht heraus', () => {
+  je((r, s) => {
+    const p = E.passtNicht(r, s);
+    assert.equal(p.optionen.length, 5); assert.ok(p.l >= 0 && p.l < 5);
+    if (typeof p.optionen[0] === 'number') {
+      let grund = false;
+      for (const [, q] of E.ZAHL_EIGEN) {
+        const ja = p.optionen.map(q), k = ja.filter(Boolean).length;
+        if (k === 4) { assert.ok(!ja[p.l], p.optionen + ''); grund = true; }
+        if (k === 1) assert.ok(ja[p.l], p.optionen + '');
+      }
+      assert.ok(grund, p.erklaerung);
+    } else for (const m of E.MERKMALE) {
+      const anz = new Map(); for (const f of p.optionen) anz.set(f[m], (anz.get(f[m]) || 0) + 1);
+      p.optionen.forEach((f, i) => { if (anz.get(f[m]) === 1) assert.equal(i, p.l, m); });
+    }
+  });
+});
+test('Drehen: nur die richtige Antwort ist deckungsgleich', () => {
+  je((r, s) => {
+    const d = E.drehen(r, s);
+    d.optionen.forEach((o, i) => assert.equal(E.deckungsgleich(d.vorlage.zellen, o.zellen), i === d.l));
+    assert.ok(d.optionen[d.l].winkel > 0);
+    assert.equal(new Set(d.optionen.map(o => o.winkel)).size, d.optionen.length);
+  });
+});
+test('Zahlenfolgen zum Ankreuzen und IQ-Test', () => {
+  je((r, s) => { const f = E.folgeWahl(r, s); assert.equal(new Set(f.optionen).size, f.optionen.length); assert.ok(f.optionen.length >= 4 && f.optionen.every(v => v >= 0)); });
+  const kurz = E.iqTest(E.rng(1), false), lang = E.iqTest(E.rng(2), true);
+  assert.equal(kurz.length, 12); assert.equal(lang.length, 24);
+  for (const a of lang) assert.ok(a.l >= 0 && a.l < a.optionen.length && a.erklaerung);
+});
+test('IQ-Schätzung steigt mit den richtigen Antworten', () => {
+  const t = E.iqTest(E.rng(3), true), mit = f => E.iqSchaetzung(t.map((a, i) => ({ stufe: a.stufe, wahl: a.optionen.length, richtig: f(a, i) })));
+  const alle = mit(() => true), keine = mit(() => false), mitte = mit(a => a.stufe === 'leicht' || (a.stufe === 'mittel' && a.art !== 'drehen' && a.art !== 'matrix'));
+  console.log('IQ-Schätzung:', { alle, mitte, keine });
+  assert.ok(keine.iq < mitte.iq && mitte.iq < alle.iq);
+  assert.ok(alle.iq <= 145 && keine.iq >= 55 && Math.abs(mitte.iq - 100) <= 10);
+  assert.ok(alle.von <= alle.iq && alle.iq <= alle.bis);
+});

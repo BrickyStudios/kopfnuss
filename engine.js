@@ -370,6 +370,162 @@ const E = (() => {
     return { g, felder: misch(r, Array.from({ length: g * g }, (_, i) => i + 1)).map(v => ({ v, text: text(v) })) };
   }
 
+  // ---------- IQ-Training: Figuren ----------
+  // Eine Figur: form 0–3 (Kreis, Dreieck, Quadrat, Stern), anzahl 1–3, fuell 0–2 (leer, grau, schwarz), groesse 0–2
+  const MERKMALE = ['form', 'anzahl', 'fuell', 'groesse'];
+  const WERTE = { form: [0, 1, 2, 3], anzahl: [1, 2, 3], fuell: [0, 1, 2], groesse: [0, 1, 2] };
+  const FORMEN = [['Kreis', 'Kreise', 'er'], ['Dreieck', 'Dreiecke', 'es'], ['Quadrat', 'Quadrate', 'es'], ['Stern', 'Sterne', 'er']];
+  const FUELL = ['leer', 'grau', 'schwarz'], GROESSE = ['klein', 'mittelgroß', 'groß'], NAME = { form: 'Form', anzahl: 'Anzahl', fuell: 'Füllung', groesse: 'Größe' };
+  const figKey = f => MERKMALE.map(m => f[m]).join();
+  const zufallsFigur = r => Object.fromEntries(MERKMALE.map(m => [m, pick(r, WERTE[m])]));
+  function figurText(f) {
+    const [eins, viele, end] = FORMEN[f.form], e = f.anzahl > 1 ? 'e' : end;
+    return `${['ein', 'zwei', 'drei'][f.anzahl - 1]} ${GROESSE[f.groesse]}${e} ${FUELL[f.fuell]}${e} ${f.anzahl > 1 ? viele : eins}`;
+  }
+  const wertName = (m, v) => m === 'form' ? FORMEN[v][0] : m === 'anzahl' ? `${v} Figur${v > 1 ? 'en' : ''}` : (m === 'fuell' ? FUELL : GROESSE)[v];
+  function regelText(m, art, werte) {
+    if (art === 'zeile') return `Innerhalb jeder Zeile bleibt die ${NAME[m]} gleich.`;
+    if (art === 'spalte') return `Innerhalb jeder Spalte bleibt die ${NAME[m]} gleich.`;
+    if (art === 'drei') return `In jeder Zeile kommt jede ${NAME[m]} genau einmal vor: ${werte.map(v => wertName(m, v)).join(', ')}.`;
+    const auf = werte[0] < werte[2];
+    return {
+      anzahl: `Von links nach rechts ${auf ? 'kommt je eine Figur dazu' : 'fällt je eine Figur weg'}.`,
+      fuell: `Von links nach rechts wird die Füllung ${auf ? 'dunkler' : 'heller'}: ${werte.map(v => FUELL[v]).join(', ')}.`,
+      groesse: `Von links nach rechts werden die Figuren ${auf ? 'größer' : 'kleiner'}.`,
+    }[m];
+  }
+
+  // Matrizen wie im Raven-Test: 3 × 3 Felder, jedes veränderte Merkmal folgt einer Regel je Zeile
+  function matrix(r, stufe) {
+    const [nRegeln, nWahl] = { leicht: [1, 4], mittel: [2, 6], schwer: [3, 6] }[stufe];
+    const basis = zufallsFigur(r), zellen = Array.from({ length: 9 }, () => ({ ...basis })), regeln = [], geaendert = misch(r, MERKMALE).slice(0, nRegeln);
+    for (const m of geaendert) {
+      const arten = m === 'form' ? ['spalte', 'drei', 'zeile'] : ['plus', 'drei', 'zeile'];
+      const art = pick(r, stufe === 'leicht' ? arten.slice(0, 2) : arten);
+      const werte = art === 'plus' ? (r() < 0.5 ? WERTE[m] : [...WERTE[m]].reverse()) : misch(r, WERTE[m]).slice(0, 3), schub = int(r, 1, 2);
+      zellen.forEach((z, i) => { const x = i % 3, y = Math.floor(i / 3); z[m] = werte[art === 'zeile' ? y : art === 'drei' ? (x + y * schub) % 3 : x]; });
+      regeln.push(regelText(m, art, werte));
+    }
+    const l = zellen[8], wahl = [l], schon = new Set([figKey(l)]);
+    const dazu = f => { if (!schon.has(figKey(f))) { schon.add(figKey(f)); wahl.push(f); } };
+    const anders = (f, m) => ({ ...f, [m]: pick(r, WERTE[m].filter(v => v !== f[m])) });
+    dazu(zellen[7]); // Den Nachbarn abschreiben ist ein typischer Fehlgriff
+    for (let t = 0; wahl.length < nWahl && t < 500; t++) dazu(anders(t % 3 ? l : pick(r, wahl), r() < 0.75 ? pick(r, geaendert) : pick(r, MERKMALE)));
+    const optionen = misch(r, wahl);
+    return { zellen: zellen.slice(0, 8), optionen, l: optionen.indexOf(l),
+      erklaerung: [...regeln, nRegeln < 4 && 'Alles andere bleibt überall gleich.', `Unten rechts gehört also hin: ${figurText(l)}.`].filter(Boolean).join(' ') };
+  }
+
+  // ---------- IQ-Training: Was passt nicht? ----------
+  const ZAHL_EIGEN = [
+    ['gerade', n => n % 2 === 0, 'sind gerade'], ['3', n => n % 3 === 0, 'sind durch 3 teilbar'], ['4', n => n % 4 === 0, 'sind durch 4 teilbar'],
+    ['5', n => n % 5 === 0, 'sind durch 5 teilbar'], ['7', n => n % 7 === 0, 'sind durch 7 teilbar'], ['9', n => n % 9 === 0, 'sind durch 9 teilbar'],
+    ['11', n => n % 11 === 0, 'sind durch 11 teilbar'], ['quadrat', n => Number.isInteger(Math.sqrt(n)), 'sind Quadratzahlen'],
+    ['prim', n => n > 1 && Array.from({ length: Math.floor(Math.sqrt(n)) - 1 }, (_, i) => i + 2).every(d => n % d), 'sind Primzahlen'],
+    ['dreistellig', n => n >= 100, 'sind dreistellig'],
+  ];
+  // Hebt eine Eigenschaft genau eine Zahl heraus (4 zu 1 oder 1 zu 4), muss es die gesuchte sein
+  const eindeutigAus = (zahlen, l) => ZAHL_EIGEN.every(([, p]) => { const ja = zahlen.map(p), k = ja.filter(Boolean).length; return k === 4 ? !ja[l] : k === 1 ? ja[l] : true; });
+  function passtZahlen(r, stufe) {
+    const [hi, namen] = stufe === 'mittel' ? [99, ['gerade', '3', '4', '5']] : [150, ['7', '9', '11', 'quadrat', 'prim']];
+    const alle = Array.from({ length: hi - 9 }, (_, i) => i + 10);
+    for (;;) {
+      const name = pick(r, namen), [, p, text] = ZAHL_EIGEN.find(e => e[0] === name), aus = pick(r, alle.filter(n => !p(n)));
+      const zahlen = misch(r, [...misch(r, alle.filter(p)).slice(0, 4), aus]), l = zahlen.indexOf(aus);
+      if (eindeutigAus(zahlen, l)) return { optionen: zahlen, l, erklaerung: `Alle anderen ${text}, nur ${aus} nicht.` };
+    }
+  }
+  function passtFiguren(r, stoer) {
+    {
+      const m = pick(r, MERKMALE), basis = zufallsFigur(r), figuren = Array.from({ length: 5 }, () => ({ ...basis }));
+      // Störmerkmale stehen 3 zu 2, so hebt keins eine andere Figur heraus
+      for (const s of misch(r, MERKMALE.filter(x => x !== m)).slice(0, stoer)) {
+        const [a, b] = misch(r, WERTE[s]), teil = misch(r, [a, a, a, b, b]);
+        figuren.forEach((f, i) => { f[s] = teil[i]; });
+      }
+      const l = int(r, 0, 4);
+      figuren[l][m] = pick(r, WERTE[m].filter(v => v !== basis[m]));
+      const gemeinsam = { form: `sind ${FORMEN[basis.form][1]}`, anzahl: `haben ${wertName('anzahl', basis.anzahl)}`, fuell: `sind ${FUELL[basis.fuell]}`, groesse: `sind ${GROESSE[basis.groesse]}` }[m];
+      return { optionen: figuren, l, erklaerung: `Alle anderen ${gemeinsam}. Nur diese ist anders: ${figurText(figuren[l])}.` };
+    }
+  }
+  const passtNicht = (r, stufe) => stufe === 'leicht' ? passtFiguren(r, 2) : stufe === 'schwer' && r() < 0.5 ? passtFiguren(r, 3) : passtZahlen(r, stufe);
+
+  // ---------- IQ-Training: Drehen ----------
+  // Figuren aus Kästchen; eine Antwort ist die Vorlage gedreht, die anderen sind gespiegelt
+  const norm = z => {
+    const x0 = Math.min(...z.map(p => p[0])), y0 = Math.min(...z.map(p => p[1]));
+    return z.map(([x, y]) => [x - x0, y - y0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  };
+  const zKey = z => norm(z).join(';');
+  const spiegel = z => z.map(([x, y]) => [-x, y]);
+  const lagen = z => { const a = [z]; for (let i = 0; i < 3; i++) a.push(a[i].map(([x, y]) => [-y, x])); return a.map(zKey); };
+  const deckungsgleich = (a, b) => lagen(a).includes(zKey(b));
+  const nachbarn = ([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+  const zusammen = z => {
+    const k = new Set(z.map(String)), gesehen = new Set([String(z[0])]), rest = [z[0]];
+    while (rest.length) for (const n of nachbarn(rest.pop())) if (k.has(String(n)) && !gesehen.has(String(n))) { gesehen.add(String(n)); rest.push(n); }
+    return gesehen.size === z.length;
+  };
+  function kaestchen(r, n) {
+    for (;;) {
+      const z = [[0, 0]];
+      while (z.length < n) { const p = pick(r, nachbarn(pick(r, z))); if (!z.some(q => q[0] === p[0] && q[1] === p[1])) z.push(p); }
+      const f = norm(z);
+      if (Math.max(...f.flat()) <= 3 && !deckungsgleich(f, spiegel(f))) return f;
+    }
+  }
+  function verschoben(r, f) {
+    for (;;) {
+      const weg = int(r, 0, f.length - 1), rest = f.filter((_, i) => i !== weg), frei = rest.flatMap(nachbarn).filter(p => !f.some(q => q[0] === p[0] && q[1] === p[1]));
+      const z = norm([...rest, pick(r, frei)]);
+      if (zusammen(rest) && Math.max(...z.flat()) <= 3 && !deckungsgleich(f, z) && !deckungsgleich(spiegel(f), z)) return z;
+    }
+  }
+  const drehText = w => w === 180 ? 'um 180° gedreht' : w < 180 ? `um ${w}° im Uhrzeigersinn gedreht` : `um ${360 - w}° gegen den Uhrzeigersinn gedreht`;
+  function drehen(r, stufe) {
+    const [n, nWahl, schritt, nVerschoben] = { leicht: [5, 4, 90, 0], mittel: [6, 4, 45, 0], schwer: [7, 5, 30, 1] }[stufe];
+    const f = kaestchen(r, n), winkel = misch(r, Array.from({ length: 360 / schritt }, (_, i) => i * schritt));
+    const richtig = { zellen: f, winkel: winkel.find(w => w) }, wahl = [richtig], andere = winkel.filter(w => w !== richtig.winkel);
+    for (let i = 0; i < nVerschoben; i++) wahl.push({ zellen: verschoben(r, f), winkel: andere[wahl.length - 1] });
+    while (wahl.length < nWahl) wahl.push({ zellen: spiegel(f), winkel: andere[wahl.length - 1] });
+    const optionen = misch(r, wahl);
+    return { vorlage: { zellen: f, winkel: 0 }, optionen, l: optionen.indexOf(richtig),
+      erklaerung: `Die richtige Figur ist die Vorlage, ${drehText(richtig.winkel)}. Die anderen sind gespiegelt${nVerschoben ? ' oder haben ein Kästchen an anderer Stelle' : ''}: Die bringst du durch Drehen nie zur Deckung.` };
+  }
+
+  // ---------- IQ-Training: Zahlenfolgen zum Ankreuzen ----------
+  function folgeWahl(r, stufe) {
+    const f = folge(r, stufe), a = f.zeige, d = a.at(-1) - a.at(-2), wahl = [f.l];
+    // Zuerst die Falle: einfach den letzten Abstand weiterzählen
+    for (const k of [a.at(-1) + d, ...misch(r, [f.l + 1, f.l - 1, f.l + 2, f.l - 2, f.l + d, f.l - d, f.l * 2, f.l + 10, f.l - 10])])
+      if (wahl.length < 5 && Number.isInteger(k) && k >= 0 && !wahl.includes(k)) wahl.push(k);
+    const optionen = misch(r, wahl);
+    return { zeige: a, optionen, l: optionen.indexOf(f.l), erklaerung: `Regel: ${f.regel}. Als Nächstes kommt ${f.l}.` };
+  }
+
+  // ---------- IQ-Test ----------
+  const iqArten = { matrix, folge: folgeWahl, drehen, passt: passtNicht };
+  // Jede Stufe einmal (kurz) oder zweimal (lang) je Aufgabenart, von leicht nach schwer
+  function iqTest(r, lang) {
+    const liste = [];
+    for (const stufe of ['leicht', 'mittel', 'schwer']) for (let k = 0; k < (lang ? 2 : 1); k++)
+      for (const art of misch(r, Object.keys(iqArten))) liste.push({ art, stufe, ...iqArten[art](r, stufe) });
+    return liste;
+  }
+  // Grobe Schätzung nach dem Rasch-Modell mit Rate-Chance. Die Schwierigkeiten sind gesetzt, nicht an Menschen gemessen.
+  const IQ_SCHWER = { leicht: -1.5, mittel: 0, schwer: 1.5 };
+  function iqSchaetzung(antworten) { // [{ stufe, richtig, wahl: Zahl der Antworten }]
+    let s = 0, s1 = 0, s2 = 0;
+    for (let t = -4; t <= 4.001; t += 0.02) {
+      let p = Math.exp(-t * t / 2);
+      for (const a of antworten) { const c = 1 / a.wahl, q = c + (1 - c) / (1 + Math.exp(IQ_SCHWER[a.stufe] - t)); p *= a.richtig ? q : 1 - q; }
+      s += p; s1 += p * t; s2 += p * t * t;
+    }
+    const m = s1 / s, sd = Math.sqrt(s2 / s - m * m), iq = x => Math.round(Math.min(145, Math.max(55, 100 + 15 * x)));
+    return { iq: iq(m), von: iq(m - sd), bis: iq(m + sd) };
+  }
+
   // ---------- Tagestraining ----------
   const tag = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const tagesprogramm = (datum, gruppen) => { const r = rng(hash(datum)); return gruppen.map(g => pick(r, g)); };
@@ -382,6 +538,7 @@ const E = (() => {
   }
 
   return { rng, hash, int, pick, misch, wende, rechne, gilt, BEREICHE, PAARE, faktKey, aufgabe, schwachAufgabe, merke, schaetz, schaetzPunkte, zeichen, zeichenOk, folge,
-    kreuz, kreuzLoesungen, kakuro, kakuroLoese, kombis, zielzahl, mauer, mauerIds, mauerLoese, kette, spanne, jagd, tag, tagesprogramm, serie };
+    kreuz, kreuzLoesungen, kakuro, kakuroLoese, kombis, zielzahl, mauer, mauerIds, mauerLoese, kette, spanne, jagd, tag, tagesprogramm, serie,
+    MERKMALE, ZAHL_EIGEN, figKey, figurText, matrix, passtNicht, drehen, deckungsgleich, spiegel, folgeWahl, iqArten, iqTest, iqSchaetzung };
 })();
 if (typeof module !== 'undefined') module.exports = E;

@@ -2,7 +2,7 @@
 
 <h1 align="center">Kopfnuss: Kopfrechnen üben und Zahlenrätsel lösen</h1>
 
-<p align="center"><strong>Elf Spiele im Browser und als Android-App: Kopfrechnen auf Zeit mit den Zahlenbereichen von Zetamac, Zahlenkreuzworträtsel, Kakuro, Zahlenmauern, Zahlenfolgen und mehr. Kostenlos, ohne Konto, ohne Werbung.</strong></p>
+<p align="center"><strong>Elf Spiele im Browser und als Android-App: Kopfrechnen auf Zeit mit den Zahlenbereichen von Zetamac, Zahlenkreuzworträtsel, Kakuro, Zahlenmauern, Zahlenfolgen und mehr. Dazu ein IQ-Training mit Matrizen und einem IQ-Test. Kostenlos, ohne Konto, ohne Werbung.</strong></p>
 
 <p align="center">
   <a href="https://brickystudios.github.io/kopfnuss/"><img alt="Im Browser spielen" src="https://img.shields.io/badge/Spielen-im_Browser-2540D0?style=for-the-badge&labelColor=16181D"></a>
@@ -41,13 +41,24 @@
 | **Zahlenspanne** | Ziffern merken und vorwärts, rückwärts oder sortiert eintippen. |
 | **[Zahlenjagd](https://brickystudios.github.io/kopfnuss/schulte-tabelle/)** | Schulte-Tabelle: Zahlen von 1 bis 25 der Reihe nach antippen. |
 
-Das Tagestraining wählt jeden Tag drei davon aus und zählt deine Tage in Folge.
+Das Tagestraining wählt jeden Tag drei davon aus und zählt deine Tage in Folge. Vor jedem Spiel steht unter „So geht’s“ eine Anleitung mit Beispiel, im Spiel lässt sie sich aufklappen.
+
+## IQ-Training
+
+| Spiel | Worum es geht |
+|---|---|
+| **Matrizen** | Neun Felder mit Figuren, unten rechts fehlt eins. Form, Anzahl, Füllung und Größe folgen einer bis drei Regeln. |
+| **Was passt nicht?** | Fünf Figuren oder Zahlen, eine passt nicht zu den anderen. |
+| **Drehen** | Welche Antwort ist dieselbe Figur aus Kästchen, nur gedreht? Die anderen sind gespiegelt. |
+| **IQ-Test** | Alle drei plus Zahlenfolgen, 12 oder 24 Aufgaben gegen die Uhr. Am Ende eine IQ-Schätzung und alle Lösungen. |
+
+Beim Üben steht nach jeder Antwort die Regel da. Die IQ-Schätzung rechnet mit einem Rasch-Modell und festgelegten Schwierigkeiten. Kopfnuss ist an keiner Vergleichsgruppe geeicht, die Zahl ersetzt keinen Test beim Psychologen.
 
 ## Was du über dich erfährst
 
 Der Sprint misst die Zeit für jede [Einmaleins-Aufgabe](https://brickystudios.github.io/kopfnuss/einmaleins/) von 2 × 2 bis 12 × 12. Eine Karte zeigt, welche dich bremsen, und der Modus „Meine langsamen“ stellt sie öfter.
 
-Einen Gehirn-Punktestand gibt es nicht. Wer Kopfrechnen übt, wird im Kopfrechnen besser. Dass Gehirntraining allgemein klüger macht, ließ sich in großen Auswertungen kaum zeigen ([Melby-Lervåg u. a. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033/), [Sala und Gobet 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5724589/)).
+Einen Gehirn-Punktestand gibt es bei den Spielen nicht. Wer Kopfrechnen übt, wird im Kopfrechnen besser. Dass Gehirntraining allgemein klüger macht, ließ sich in großen Auswertungen kaum zeigen ([Melby-Lervåg u. a. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033/), [Sala und Gobet 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5724589/)).
 
 ## Installieren
 
@@ -69,7 +80,7 @@ node bauen.mjs               # Webseite mit allen Unterseiten nach _site
 
 | Datei | Inhalt |
 |---|---|
-| `engine.js` | Aufgaben, Rätsel und Löser, ohne Oberfläche. Kreuzzahlen und Kakuro haben immer genau eine Lösung. |
+| `engine.js` | Aufgaben, Rätsel und Löser, ohne Oberfläche. Kreuzzahlen und Kakuro haben immer genau eine Lösung, IQ-Aufgaben genau eine richtige Antwort. |
 | `app.js`, `bilder.js`, `style.css` | Oberfläche. Ein neues Spiel ist ein Eintrag in `SPIELE`, ein Bild in `BILDER` und eine Startfunktion. |
 | `seiten.mjs`, `bauen.mjs`, `web/` | Texte und Bau der Webseite. |
 | `android/`, `build-apk.sh` | Android-Hülle mit einer WebView, gebaut ohne Gradle. |
@@ -78,7 +89,7 @@ Die Farben stammen von den Cuisenaire-Rechenstäben: Jede Zahl von 1 bis 10 hat 
 
 ## In English
 
-Kopfnuss is a free mental math trainer and number puzzle collection with eleven games: a timed arithmetic sprint with Zetamac's default ranges, cross math puzzles, Kakuro, number pyramids, number sequences, a Schulte table and more. It runs in the browser and as an offline Android app, without an account or ads. The interface is in German.
+Kopfnuss is a free mental math trainer and number puzzle collection with eleven games: a timed arithmetic sprint with Zetamac's default ranges, cross math puzzles, Kakuro, number pyramids, number sequences, a Schulte table and more. An IQ training section adds matrix puzzles, odd-one-out, mental rotation and a timed IQ test with a rough, uncalibrated score. It runs in the browser and as an offline Android app, without an account or ads. The interface is in German.
 
 ## Lizenz
 
