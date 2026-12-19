@@ -28,7 +28,7 @@ export const SEITEN = [
 <p>Wer Kopfrechnen übt, wird im Kopfrechnen besser. Dass Gehirntraining darüber hinaus allgemein klüger macht, ließ sich in großen Auswertungen kaum zeigen (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033/">Melby-Lervåg u. a. 2016</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5724589/">Sala und Gobet 2017</a>). Die Spiele zeigen darum gemessene Zeiten und Punkte. Eine IQ-Schätzung gibt es nur im IQ-Test.</p></section>
 <section><h2>Was mit deinen Ergebnissen passiert</h2>
 <p>Verlauf und Einmaleins-Karte liegen im Speicher deines Browsers und werden nirgendwohin geschickt. Wenn du die Browserdaten löschst, sind sie weg. Die Seite liegt bei GitHub Pages, GitHub sieht beim Aufruf wie jeder Server deine IP-Adresse.</p>
-<p>Für Android gibt es Kopfnuss auch als <a href="https://github.com/BrickyStudios/kopfnuss/releases/latest/download/Kopfnuss.apk">App zum Herunterladen</a>. Sie hat keine Internet-Berechtigung und läuft offline.</p></section>`,
+<p>Für Android gibt es Kopfnuss auch als <a href="https://github.com/BrickyStudios/kopfnuss/releases/latest/download/Kopfnuss.apk">App zum Herunterladen</a>. Sie läuft offline und holt neue Versionen selbst bei GitHub ab. Deine Ergebnisse schickt sie nirgendwohin.</p></section>`,
   },
   {
     pfad: 'zahlenkreuzwortraetsel', start: '#/spiel/kreuz', bild: 'Kleines Zahlenkreuzworträtsel mit sechs Rechnungen, ein Feld ist noch leer', name: 'Zahlenkreuzworträtsel', h1: 'Zahlenkreuzworträtsel',

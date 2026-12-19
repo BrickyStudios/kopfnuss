@@ -63,7 +63,7 @@ Einen Gehirn-Punktestand gibt es bei den Spielen nicht. Wer Kopfrechnen übt, wi
 ## Installieren
 
 - **Browser:** [brickystudios.github.io/kopfnuss](https://brickystudios.github.io/kopfnuss/) öffnen. Am Rechner geht alles per Tastatur.
-- **Android:** [Kopfnuss.apk](https://github.com/BrickyStudios/kopfnuss/releases/latest/download/Kopfnuss.apk) herunterladen und öffnen. Die App läuft offline und hat keine Internet-Berechtigung.
+- **Android:** [Kopfnuss.apk](https://github.com/BrickyStudios/kopfnuss/releases/latest/download/Kopfnuss.apk) herunterladen und öffnen. Die App läuft offline. Beim Start fragt sie bei GitHub nach einer neuen Version und spielt sie ein, sobald du die App verlässt. Beim ersten Update fragt Android einmal, ob Kopfnuss Apps installieren darf.
 - **iPhone:** Seite in Safari öffnen, dann „Teilen“ und „Zum Home-Bildschirm“. Dafür braucht es eine Verbindung.
 
 Ergebnisse bleiben im Speicher des Browsers oder der App. Wer diese Daten löscht, verliert den Verlauf.
@@ -83,7 +83,7 @@ node bauen.mjs               # Webseite mit allen Unterseiten nach _site
 | `engine.js` | Aufgaben, Rätsel und Löser, ohne Oberfläche. Kreuzzahlen und Kakuro haben immer genau eine Lösung, IQ-Aufgaben genau eine richtige Antwort. |
 | `app.js`, `bilder.js`, `style.css` | Oberfläche. Ein neues Spiel ist ein Eintrag in `SPIELE`, ein Bild in `BILDER` und eine Startfunktion. |
 | `seiten.mjs`, `bauen.mjs`, `web/` | Texte und Bau der Webseite. |
-| `android/`, `build-apk.sh` | Android-Hülle mit einer WebView, gebaut ohne Gradle. |
+| `android/`, `build-apk.sh` | Android-Hülle mit einer WebView, gebaut ohne Gradle. Sie holt neue Versionen selbst aus den GitHub-Releases. |
 
 Die Farben stammen von den Cuisenaire-Rechenstäben: Jede Zahl von 1 bis 10 hat ihre eigene. 38 gelöste Aufgaben liegen als drei orange Zehner und ein brauner Achter auf dem Papier.
 
